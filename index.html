@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#17172f">
+<title>ماجراجویی مجموعه‌ها</title>
+<style>
+:root{--mint:#55e6b2;--gold:#ffd166;--pink:#ff6482;--panel:#202747;--panel2:#14213d}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:18px 14px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at top,#303b70 0,#17172f 52%,#101426 100%);font-family:Tahoma,sans-serif;color:#f5f6ff}
+main{width:100%;max-width:560px}
+.card{background:rgba(25,34,65,.94);border:1px solid rgba(85,230,178,.32);border-radius:24px;padding:22px;box-shadow:0 18px 55px #0005}
+.logo{font-size:42px;text-align:center;margin:0 0 8px}
+h1{text-align:center;color:var(--mint);font-size:25px;margin:8px 0 12px}
+.sub{text-align:center;color:#c5cbe8;line-height:1.9;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}
+.stat{background:#101a35;border:1px solid #35456e;border-radius:14px;padding:10px 5px;text-align:center;font-size:13px}
+.stat b{display:block;color:var(--gold);font-size:19px;margin-top:5px}
+#timer b{color:var(--pink)}
+#question{background:#101a35;border:2px solid var(--mint);border-radius:18px;padding:18px 14px;text-align:center;line-height:2;font-size:17px;min-height:90px;display:flex;align-items:center;justify-content:center;margin:14px 0}
+.badge{display:inline-block;background:var(--mint);color:#14213d;border-radius:8px;padding:2px 7px;font-weight:bold}
+#answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font-family:Tahoma,sans-serif;cursor:pointer}
+.answer{border:0;border-radius:14px;padding:14px 8px;background:linear-gradient(135deg,#3bca91,#209a79);color:#fff;font-size:15px;font-weight:bold;min-height:58px;transition:transform .15s}
+.answer:active{transform:scale(.97)}
+.answer:disabled{opacity:1}
+.answer.correct{background:#188d63!important;outline:2px solid #8affcf}
+.answer.wrong{background:#c83d5b!important;outline:2px solid #ff9caf}
+#message{text-align:center;min-height:32px;margin:15px 0 2px;font-weight:bold;line-height:1.8}
+.primary,.secondary{width:100%;border:0;border-radius:15px;padding:15px;font-size:17px;font-weight:bold;margin-top:12px}
+.primary{background:linear-gradient(135deg,#ffd166,#ffad4d);color:#30213c}
+.secondary{background:#35436c;color:#fff}
+.hidden{display:none!important}
+.footer{text-align:center;color:#9da8d0;font-size:11px;margin-top:14px}
+.level{color:var(--mint);font-weight:bold}
+@media(max-width:360px){.card{padding:16px}.answer{font-size:13px;padding:12px 5px}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<main>
+<section class="card" id="startScreen">
+<div class="logo">🧮✨</div>
+<h1>ماجراجویی مجموعه‌ها</h1>
+<p class="sub">یک بازی سرگرم‌کننده برای تمرین ریاضی نهم!<br>به ۱۰ پرسش پاسخ بده و رکوردت را ثبت کن.</p>
+<button class="primary" id="startBtn">🚀 شروع بازی</button>
+<button class="secondary" id="soundBtn">🔊 صدا: روشن</button>
+<div class="footer">طراحی آموزشی • ریاضی نهم</div>
+</section>
+<section class="card hidden" id="gameScreen">
+<h1>🧮 ماجراجویی مجموعه‌ها</h1>
+<div class="stats">
+<div class="stat">امتیاز<b id="score">0</b></div>
+<div class="stat">پرسش<b><span id="qnum">1</span>/10</b></div>
+<div class="stat" id="timer">زمان<b id="time">15</b></div>
+</div>
+<div class="sub">مرحله <span class="level" id="level">۱</span></div>
+<div id="question"></div>
+<div id="answers"></div>
+<div id="message"></div>
+<button class="secondary hidden" id="nextBtn">ادامه ➜</button>
+</section>
+<section class="card hidden" id="endScreen">
+<div class="logo">🏆</div>
+<h1>آفرین! بازی تمام شد</h1>
+<p class="sub" id="resultText"></p>
+<button class="primary" id="againBtn">🔄 بازی دوباره</button>
+<button class="secondary" id="endSoundBtn">🔊 صدا: روشن</button>
+<div class="footer">تمرین کن و رکوردت را بهتر کن!</div>
+</section>
+</main>
+<script>
+const questions=[
+{q:'اگر <span class="badge">A = {۱، ۲، ۳}</span> و <span class="badge">B = {۳، ۴، ۵}</span> باشد، اجتماع A ∪ B کدام است؟',a:['{۱، ۲، ۳، ۴، ۵}','{۳}','{۱، ۲}','{۱، ۲، ۳، ۳، ۴، ۵}'],c:0},
+{q:'اگر <span class="badge">A = {۱، ۲، ۳}</span> و <span class="badge">B = {۳، ۴، ۵}</span> باشد، اشتراک A ∩ B کدام است؟',a:['{۱، ۲، ۴، ۵}','{۳}','{۱، ۲، ۳، ۴، ۵}','مجموعه تهی'],c:1},
+{q:'اگر <span class="badge">A = {a، b، c}</span>، تعداد زیرمجموعه‌های A چقدر است؟',a:['۳','۶','۸','۹'],c:2},
+{q:'کدام گزینه یک مجموعه است؟',a:['دانش‌آموزان قدبلند کلاس','اعداد طبیعی بین ۱ و ۵','افراد خوش‌خط','نویسندگان خوب'],c:1},
+{q:'اگر <span class="badge">A = {۱، ۲، ۳، ۴}</span> و <span class="badge">B = {۲، ۴، ۶}</span>، مجموع اعضای A ∩ B کدام است؟',a:['۶','۲','۴','۸'],c:0},
+{q:'مجموعه‌ی <span class="badge">{x | x عدد طبیعی و x &lt; ۵}</span> کدام است؟',a:['{۱، ۲، ۳، ۴}','{۱، ۲، ۳، ۴، ۵}','{۰، ۱، ۲، ۳، ۴}','{۲، ۳، ۴}'],c:0},
+{q:'اگر <span class="badge">A = {۱، ۲}</span>، کدام یک زیرمجموعه‌ی A نیست؟',a:['{۱}','{۲}','{۱، ۲}','{۳}'],c:3},
+{q:'تعداد اعضای مجموعه‌ی <span class="badge">{x | x عدد صحیح و -۲ ≤ x ≤ ۲}</span> چند است؟',a:['۴','۵','۶','۳'],c:1},
+{q:'اگر <span class="badge">A = {۱، ۲، ۳}</span> و <span class="badge">B = {۲، ۳، ۴}</span>، اجتماع A ∪ B چند عضو دارد؟',a:['۳','۴','۵','۶'],c:1},
+{q:'کدام نماد برای «عضو بودن» استفاده می‌شود؟',a:['⊂','∈','∪','∩'],c:1}
+];
+let current=0,score=0,timeLeft=15,timerId=null,answered=false,sound=true,audioCtx=null;
+const $=id=>document.getElementById(id);
+function beep(freq=650,duration=.12){if(!sound)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);o.frequency.value=freq;g.gain.value=.08;o.start();o.stop(audioCtx.currentTime+duration)}catch(e){}}
+function shuffle(arr){let a=arr.map((val,i)=>({val,i}));for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function show(id){['startScreen','gameScreen','endScreen'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+function setSoundText(){const t='🔊 صدا: '+(sound?'روشن':'خاموش');$('soundBtn').textContent=t;$('endSoundBtn').textContent=t}
+function startGame(){current=0;score=0;$('score').textContent='0';show('gameScreen');loadQuestion()}
+function loadQuestion(){
+ clearInterval(timerId);if(current>=questions.length){endGame();return}
+ answered=false;timeLeft=15;const q=questions[current];$('qnum').textContent=current+1;$('level').textContent=current<5?'۱':'۲';$('time').textContent=timeLeft;$('message').textContent='';$('nextBtn').classList.add('hidden');$('question').innerHTML=q.q;$('answers').innerHTML='';
+ shuffle(q.a).forEach(({val,i})=>{const b=document.createElement('button');b.className='answer';b.innerHTML=val;b.onclick=()=>choose(i,b);$('answers').appendChild(b)});
+ timerId=setInterval(()=>{timeLeft--;$('time').textContent=timeLeft;if(timeLeft<=5)beep(350,.06);if(timeLeft<=0){clearInterval(timerId);choose(-1,null)}},1000)
+}
+function choose(idx,btn){
+ if(answered)return;answered=true;clearInterval(timerId);const q=questions[current],buttons=$('answers').querySelectorAll('button');buttons.forEach(b=>b.disabled=true);
+ buttons.forEach(b=>{if(b.innerHTML===q.a[q.c])b.classList.add('correct')});
+ if(idx===q.c){score++;$('score').textContent=score;$('message').textContent='✅ پاسخ درست بود!';$('message').style.color='var(--mint)';beep(800,.16)}
+ else{if(btn)btn.classList.add('wrong');$('message').textContent=idx===-1?'⏰ زمان تمام شد!':'❌ پاسخ درست مشخص شده است';$('message').style.color='var(--pink)';beep(220,.2)}
+ $('nextBtn').classList.remove('hidden');$('nextBtn').textContent=current===questions.length-1?'دیدن نتیجه 🏆':'سؤال بعدی ➜'
+}
+function endGame(){clearInterval(timerId);show('endScreen');const percent=Math.round(score/questions.length*100);let msg=score>=9?'فوق‌العاده بود!':score>=6?'نتیجه خوبی گرفتی!':'با تمرین بیشتر بهتر می‌شی!';$('resultText').innerHTML=`${msg}<br><br>امتیاز نهایی: <b style="color:var(--mint);font-size:30px">${score}</b> از ${questions.length}<br>درصد پاسخ‌های درست: ${percent}%`}
+$('startBtn').onclick=startGame;$('againBtn').onclick=startGame;$('nextBtn').onclick=()=>{current++;loadQuestion()};
+$('soundBtn').onclick=()=>{sound=!sound;setSoundText();if(sound)beep()};$('endSoundBtn').onclick=()=>{sound=!sound;setSoundText();if(sound)beep()};setSoundText();
+</script>
+</body>
+</html>
