@@ -20,14 +20,28 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Build APK
-        uses: gradle/gradle-build-action@v3
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-          arguments: assembleDebug
+
+      - name: Find project
+        run: |
+          if [ -f settings.gradle ]; then
+            echo "PROJECT_DIR=." >> $GITHUB_ENV
+          elif [ -f SetGame_Android_Project/settings.gradle ]; then
+            echo "PROJECT_DIR=SetGame_Android_Project" >> $GITHUB_ENV
+          else
+            echo "Gradle project not found!"
+            find . -maxdepth 3 -type f
+            exit 1
+          fi
+
+      - name: Build APK
+        run: gradle -p "$PROJECT_DIR" assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: SetGame-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
